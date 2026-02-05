@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SAHA ACTIVE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0d1a;
+      --card: #111827;
+      --primary: #00f0ff;
+      --primary-dark: #00c0cc;
+      --red: #ff2e63;
+      --green: #00e676;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: linear-gradient(135deg, var(--bg), #1e2438);
+      color: var(--text);
+      font-family: 'Roboto', sans-serif;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    header {
+      text-align: center;
+      padding: 1.8rem 0 1.2rem;
+      background: rgba(10,13,26,0.8);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(0,240,255,0.15);
+    }
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.2rem;
+      letter-spacing: 8px;
+      color: var(--primary);
+      text-shadow: 0 0 25px rgba(0,240,255,0.55);
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 1rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(0,240,255,0.14);
+      border-radius: 16px;
+      padding: 2rem;
+      margin: 1.5rem 0;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.55);
+    }
+    .btn {
+      display: inline-block;
+      padding: 1.1rem 2.2rem;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.15rem;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-big {
+      padding: 2.4rem 1.5rem;
+      font-size: 1.7rem;
+      width: 100%;
+      text-align: center;
+    }
+    .btn-primary  { background: var(--primary); color: #000; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+    .btn-red      { background: var(--red); color: white; }
+    .btn-red:hover { filter: brightness(1.15); }
+    .btn-green    { background: var(--green); color: #000; }
+    .btn-admin    { background: #7c3aed; color: white; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.6rem; }
+    input, textarea {
+      width: 100%;
+      padding: 0.9rem;
+      margin: 0.6rem 0;
+      border: 1px solid rgba(0,240,255,0.25);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      color: white;
+      font-size: 1.05rem;
+    }
+    .item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(0,240,255,0.12);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin: 1rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .status {
+      font-weight: bold;
+      padding: 0.5rem 1.2rem;
+      border-radius: 8px;
+    }
+    .aktif  { background: rgba(0,230,118,0.18); color: var(--green); }
+    .pasif  { background: rgba(255,46,99,0.18); color: var(--red); }
+    .hidden { display: none; }
+    .center { text-align: center; margin: 2rem 0; }
+    small { opacity: 0.8; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>SAHA ACTIVE</h1>
+</header>
+
+<div class="container">
+
+  <div id="screen-login" class="card">
+    <h2 style="margin-bottom:2.2rem; color:var(--primary)">Giriş Yap</h2>
+    <div class="grid-2">
+      <button class="btn btn-big btn-primary" onclick="loginAs('user')">DÜZ GİRİŞ</button>
+      <button class="btn btn-big btn-admin" onclick="showAdminLogin()">ADMIN GİRİŞ</button>
+    </div>
+
+    <div id="admin-login-form" class="hidden" style="margin-top:2.5rem;">
+      <input type="password" id="admin-pass" placeholder="Admin Şifresi" autocomplete="off">
+      <button class="btn btn-primary" style="width:100%; margin-top:1rem;" onclick="loginAs('admin')">GİRİŞ</button>
+      <p id="admin-error" style="color:var(--red); margin-top:1rem; min-height:1.4rem;"></p>
+    </div>
+  </div>
+
+  <div id="screen-menu" class="card hidden">
+    <h2 class="center">Hoş geldin!</h2>
+    <div class="grid-2" style="margin:3rem 0;">
+      <button class="btn btn-big btn-red" onclick="showScreen('atis')">ATIS YAP</button>
+      <button class="btn btn-big btn-green" onclick="showScreen('ibanlar')">AKTİF IBAN GÖR</button>
+    </div>
+    <div class="center">
+      <button class="btn btn-admin" id="btn-admin-panel" style="display:none;" onclick="showScreen('admin')">Admin Paneli</button>
+      <button class="btn" style="margin-left:1.5rem; background:#374151;" onclick="logout()">Çıkış Yap</button>
+    </div>
+  </div>
+
+  <div id="screen-atis" class="card hidden">
+    <h2>ATIS YAP</h2>
+    <div id="atis-list"></div>
+    <div class="center" style="margin-top:2.5rem;">
+      <button class="btn btn-primary" onclick="showScreen('menu')">← Geri</button>
+    </div>
+  </div>
+
+  <div id="screen-ibanlar" class="card hidden">
+    <h2>Aktif IBAN'lar</h2>
+    <div id="iban-list"></div>
+    <div class="center" style="margin-top:2.5rem;">
+      <button class="btn btn-primary" onclick="showScreen('menu')">← Geri</button>
+    </div>
+  </div>
+
+  <div id="screen-admin" class="card hidden">
+    <h2>Admin Paneli — IBAN Yönetimi</h2>
+
+    <form id="add-form" onsubmit="addIban(event)">
+      <input type="text"    name="isim"      placeholder="İsim Soyisim *"     required>
+      <input type="text"    name="iban"      placeholder="IBAN *"             required>
+      <input type="text"    name="aciklama"  placeholder="Açıklama">
+      <input type="number"  name="sira"      placeholder="Sıra (küçük=üstte)" value="999">
+      <label style="margin:1.2rem 0; display:block;">
+        <input type="checkbox" name="aktif" checked> Aktif
+      </label>
+      <button type="submit" class="btn btn-primary">EKLE</button>
+    </form>
+
+    <h3 style="margin:2.5rem 0 1rem;">Kayıtlar</h3>
+    <div id="admin-list"></div>
+
+    <div class="center" style="margin-top:3rem;">
+      <button class="btn btn-primary" onclick="showScreen('menu')">← Geri</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'saha_active_ibans';
+let isAdminMode = false;
+
+function loadData() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  return raw ? JSON.parse(raw) : [];
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+  document.getElementById(`screen-${id}`).classList.remove('hidden');
+}
+
+function loginAs(role) {
+  if (role === 'admin') {
+    const pass = document.getElementById('admin-pass').value.trim();
+    if (pass !== 'saha2025') {
+      document.getElementById('admin-error').textContent = 'Şifre yanlış!';
+      return;
+    }
+    isAdminMode = true;
+  } else {
+    isAdminMode = false;
+  }
+  document.getElementById('btn-admin-panel').style.display = isAdminMode ? 'inline-block' : 'none';
+  showScreen('menu');
+}
+
+function logout() {
+  isAdminMode = false;
+  document.getElementById('btn-admin-panel').style.display = 'none';
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('admin-error').textContent = '';
+  showScreen('login');
+}
+
+function showAdminLogin() {
+  document.getElementById('admin-login-form').classList.remove('hidden');
+  document.getElementById('admin-pass').focus();
+}
+
+function renderList(containerId, showAll = false, isAdminView = false) {
+  const data = loadData();
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+
+  const filtered = showAll ? data : data.filter(i => i.aktif);
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<p class="center" style="color:var(--muted);">Henüz kayıt yok.</p>';
+    return;
+  }
+
+  filtered.sort((a,b) => a.sira - b.sira || b.id - a.id);
+
+  filtered.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div>
+        <strong>${escapeHtml(item.isim)}</strong><br>
+        <span style="color:var(--primary);">${escapeHtml(item.iban)}</span><br>
+        <small style="color:var(--muted);">${escapeHtml(item.aciklama || '—')}</small>
+      </div>
+    `;
+
+    if (containerId === 'atis-list') {
+      div.innerHTML += `
+        <div style="display:flex; gap:0.8rem; align-items:center;">
+          <input type="text" placeholder="Atış miktarı" style="width:140px;" id="miktar-${item.id}">
+          <input type="text" placeholder="Uyarı" style="width:180px;" id="uyari-${item.id}">
+          <button class="btn btn-red" onclick="makeAtis(${item.id})">AT</button>
+        </div>
+      `;
+    } else if (isAdminView) {
+      div.innerHTML += `
+        <div style="display:flex; gap:0.9rem; align-items:center;">
+          <span class="status ${item.aktif ? 'aktif' : 'pasif'}">
+            ${item.aktif ? 'AKTİF' : 'PASİF'}
+          </span>
+          <button class="btn" style="background:#6366f1; padding:0.6rem 1.1rem;" onclick="toggleAktif(${item.id})">Değiştir</button>
+          <button class="btn btn-red" style="padding:0.6rem 1.1rem;" onclick="deleteIban(${item.id})">Sil</button>
+        </div>
+      `;
+    } else {
+      div.innerHTML += `
+        <span class="status ${item.aktif ? 'aktif' : 'pasif'}">
+          ${item.aktif ? 'AKTİF' : 'PASİF'}
+        </span>
+      `;
+    }
+
+    container.appendChild(div);
+  });
+}
+
+function escapeHtml(text) {
+  return text.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'})[m]);
+}
+
+function addIban(e) {
+  e.preventDefault();
+  if (!isAdminMode) return alert("Yetkiniz yok!");
+
+  const form = e.target;
+  const data = loadData();
+  const yeni = {
+    id: Date.now(),
+    isim:     form.isim.value.trim(),
+    iban:     form.iban.value.trim(),
+    aciklama: form.aciklama.value.trim(),
+    sira:     Number(form.sira.value) || 999,
+    aktif:    form.aktif.checked
+  };
+
+  if (!yeni.isim || !yeni.iban) return alert("İsim ve IBAN zorunlu!");
+
+  data.push(yeni);
+  saveData(data);
+  form.reset();
+  renderList('admin-list', true, true);
+}
+
+function toggleAktif(id) {
+  if (!isAdminMode) return;
+  let data = loadData();
+  const idx = data.findIndex(i => i.id === id);
+  if (idx !== -1) {
+    data[idx].aktif = !data[idx].aktif;
+    saveData(data);
+    renderList('admin-list', true, true);
+    renderList('iban-list');
+  }
+}
+
+function deleteIban(id) {
+  if (!isAdminMode) return;
+  if (!confirm("Silmek istediğinize emin misiniz?")) return;
+  let data = loadData().filter(i => i.id !== id);
+  saveData(data);
+  renderList('admin-list', true, true);
+  renderList('iban-list');
+}
+
+function makeAtis(id) {
+  const miktar = document.getElementById(`miktar-${id}`)?.value.trim();
+  const uyari  = document.getElementById(`uyari-${id}`)?.value.trim();
+
+  if (!miktar) return alert("Atış miktarı giriniz!");
+
+  alert(`Atış yapıldı!\n\nMiktar: ${miktar}\nUyarı: ${uyari || '—'}`);
+
+  document.getElementById(`miktar-${id}`).value = '';
+  document.getElementById(`uyari-${id}`).value = '';
+}
+
+window.addEventListener('load', () => {
+  showScreen('login');
+  renderList('admin-list', true, true);
+  renderList('iban-list');
+});
+</script>
+</body>
+</html>
